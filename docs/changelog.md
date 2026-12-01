@@ -14,6 +14,7 @@ What changed, newest first, grouped by ticket. Built from the git history up to 
 Plan: [[plan/fix/DRRM-051-post-hardening-follow-ups]] · [[bystander-reports]] · [[settings-lookups]] · [[database]] · [[conventions]]
 
 - Zod 4.6.7 and @hookform/resolvers 5. A report with a huge list (the public bystander form takes 8 MB) is refused at its cap at once; zod 3 checked every entry first, which could use close to 1 GB of memory (GHSA-mrhx-c7xc-m3w5).
+- Edit report caps its casualties and `removed_casualty_ids` at 100 too (`REPORT_LIST_MAX`), so an oversized edit is refused at the cap like a new report.
 - Renaming a turned-off Settings row, campus or headcount field leaves it off. With zod 4's defaults it would have come back on, so edits use `partialEdit`.
 - Ids are checked as loosely as before, and the forms keep their messages.
 - Needs `prisma/manual/DRRM-051-drop-covered-indexes.sql` (after DRRM-048's file): drops four single-column indexes that a wider index already covers, so report and bystander writes do a little less work.

@@ -5,6 +5,7 @@ status: in-review
 branch: fix/DRRM-051-post-hardening-follow-ups
 modules:
   - '[[bystander-reports]]'
+  - '[[field-reports]]'
   - '[[settings-lookups]]'
   - '[[database]]'
 tags: [plan, fix, security]
@@ -44,7 +45,14 @@ deprecations that still work (`z.string().email()`, `.superRefine`, `.strict()`)
 ### 2.1 Backend / Server Actions
 
 - [x] `package.json`: `zod ^4.6.7`, `@hookform/resolvers ^5.9.2` (the lockfile also dedupes
-      shadcn's own zod 4 copies).
+      shadcn's own zod 4 copies); `react-hook-form ^7.55.0`, the floor resolvers 5 needs (the
+      lockfile already had 7.86.0).
+- [x] Edit report's lists are capped too (review of PR #132). `reportEditSchema` replaced
+      `report_casualties` with a list that had no `.max()`, and `removed_casualty_ids` had none,
+      so a member editing their own report could send ~8 MB of `{}` and zod checked every entry.
+      Both now stop at `REPORT_LIST_MAX`. The schema (and `keepPhotoPaths`) moved from
+      `src/actions/reports/index.ts` to `src/lib/schemas.ts` so a test can import it; the action
+      still exports `ReportEditData`.
 - [x] `src/lib/schemas.ts`:
   - `.uuid()` → `.guid()` everywhere: zod 4's `uuid()` also checks the version and variant
     digits; `guid()` is zod 3's loose pattern, so no stored id starts failing.
