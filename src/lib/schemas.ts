@@ -293,6 +293,32 @@ export const reportCreateSchema = reportSchema.extend({
   sent_at: z.number().optional(),
 });
 
+/** Saved photo paths a place keeps; unset keeps them all. Checked against the database. */
+const keepPhotoPaths = z.array(z.string()).max(20).optional();
+
+/**
+ * What `saveReportEdits` accepts: the report without its event, plus what the edit keeps. Its
+ * lists stop at `REPORT_LIST_MAX` like the create's, so an oversized edit is refused at the cap
+ * instead of zod checking every entry.
+ */
+export const reportEditSchema = reportSchema.omit({ event_id: true }).extend({
+  // A casualty already on the report sends its id, so it keeps its row and photos.
+  report_casualties: z
+    .array(
+      casualtySchema.extend({
+        id: z.string().guid().optional(),
+        photo_paths: keepPhotoPaths,
+      })
+    )
+    .max(REPORT_LIST_MAX)
+    .default([]),
+  // The casualties the form loaded and took off. Only these go, so one added since the form
+  // opened stays.
+  removed_casualty_ids: z.array(z.string().guid()).max(REPORT_LIST_MAX).default([]),
+  damage_photo_paths: keepPhotoPaths,
+});
+export type ReportEditData = z.input<typeof reportEditSchema>;
+
 /* ─── Bystander report ─── */
 
 const PH_CONTACT_NUMBER = /^\+63[2-9]\d{8,9}$/;

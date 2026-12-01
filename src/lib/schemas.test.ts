@@ -9,6 +9,7 @@ import {
   itemSchema,
   offCampusProfileSchema,
   reportCreateSchema,
+  reportEditSchema,
   userCreateInputSchema,
   userCreateSchema,
   userEditSchema,
@@ -402,6 +403,53 @@ test('an oversized list is refused at its cap, not checked entry by entry', () =
   const report = reportCreateSchema.safeParse({ ...reportPayload, report_casualties: flood });
   assert.equal(report.success, false);
   assert.ok(report.error.issues.length < 5, `${report.error.issues.length} issues`);
+});
+
+const { event_id: _event, ...reportEdit } = reportPayload;
+const U2 = '7a0c3b9e-3f5b-4d2a-9c1e-2b8f6d4a1e01';
+
+test('a report edit keeps casualty ids, the photos they keep and the ones taken off', () => {
+  const parsed = reportEditSchema.parse({
+    ...reportEdit,
+    report_casualties: [{ ...casualty, id: U, photo_paths: ['reports/a.jpg'] }, casualty],
+    removed_casualty_ids: [U2],
+    damage_photo_paths: [],
+  });
+  assert.equal(parsed.report_casualties[0].id, U);
+  assert.deepEqual(parsed.report_casualties[0].photo_paths, ['reports/a.jpg']);
+  assert.equal(parsed.report_casualties[1].id, undefined);
+  assert.deepEqual(parsed.removed_casualty_ids, [U2]);
+  assert.deepEqual(parsed.damage_photo_paths, []);
+  // Lists it leaves out default to empty.
+  assert.deepEqual(reportEditSchema.parse(reportEdit).removed_casualty_ids, []);
+});
+
+test('a report edit refuses its lists at the cap, not entry by entry', () => {
+  // An ERT member editing their own report could send ~8 MB of `{}` (the server action limit).
+  const flood = Array.from({ length: 200_000 }, () => ({}));
+  for (const field of ['report_casualties', 'removed_casualty_ids'] as const) {
+    const result = reportEditSchema.safeParse({ ...reportEdit, [field]: flood });
+    assert.equal(result.success, false, field);
+    assert.ok(result.error.issues.length < 5, `${field}: ${result.error.issues.length} issues`);
+  }
+  const ids = (n: number) => Array.from({ length: n }, () => U2);
+  assert.equal(
+    reportEditSchema.safeParse({ ...reportEdit, removed_casualty_ids: ids(101) }).success,
+    false
+  );
+  assert.equal(
+    reportEditSchema.safeParse({ ...reportEdit, removed_casualty_ids: ids(100) }).success,
+    true
+  );
+  const casualties = (n: number) => Array.from({ length: n }, () => ({ ...casualty, id: U }));
+  assert.equal(
+    reportEditSchema.safeParse({ ...reportEdit, report_casualties: casualties(101) }).success,
+    false
+  );
+  assert.equal(
+    reportEditSchema.safeParse({ ...reportEdit, report_casualties: casualties(100) }).success,
+    true
+  );
 });
 
 test('ids keep the loose uuid check zod 3 had', () => {

@@ -7,8 +7,9 @@ import {
   missingPersonSchema,
   REPORT_PHOTO_FIELD,
   reportCreateSchema,
+  reportEditSchema,
   ReportFormData,
-  reportSchema,
+  type ReportEditData,
 } from '@/lib';
 import { inScope } from '@/lib/admin-scope';
 import { unitIdForNameIn } from '@/lib/lookup-names';
@@ -39,7 +40,6 @@ import {
 import { Prisma } from '@prisma/client';
 import { randomUUID } from 'crypto';
 import { revalidatePath } from 'next/cache';
-import { z } from 'zod';
 
 const PER_PAGE = 10;
 
@@ -390,25 +390,7 @@ async function saveNewReport(
 /** A second report by the same member for the same event, found under the lock. */
 class DuplicateReport extends Error {}
 
-/** Saved photo paths a place keeps; unset keeps them all. Checked against the database. */
-const keepPhotoPaths = z.array(z.string()).max(20).optional();
-
-const reportEditSchema = reportSchema.omit({ event_id: true }).extend({
-  // A casualty already on the report sends its id, so it keeps its row and photos.
-  report_casualties: z
-    .array(
-      casualtySchema.extend({
-        id: z.string().guid().optional(),
-        photo_paths: keepPhotoPaths,
-      })
-    )
-    .default([]),
-  // The casualties the form loaded and took off. Only these go, so one added since the form
-  // opened stays.
-  removed_casualty_ids: z.array(z.string().guid()).default([]),
-  damage_photo_paths: keepPhotoPaths,
-});
-export type ReportEditData = z.input<typeof reportEditSchema>;
+export type { ReportEditData };
 
 /** Locks the report rows so a casualty can't be added to them until the transaction ends. */
 const lockReport = (tx: Prisma.TransactionClient, id: string) =>
