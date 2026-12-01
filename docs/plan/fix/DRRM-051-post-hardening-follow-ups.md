@@ -96,7 +96,9 @@ deprecations that still work (`z.string().email()`, `.superRefine`, `.strict()`)
 
 - [x] `npm run lint`, `npm run type-check`, `npm run test` (362 pass; 9 new: oversized lists,
       loose ids, the location, consent and floor messages, edits that leave Active out, edit
-      schemas stay strict, Add still turns a row on).
+      schemas stay strict, Add still turns a row on). After the review: 364 pass; 2 new for Edit
+      report (a normal edit still parses; both lists refused at the cap, not entry by entry).
+- [x] CI on the review fixes (`9b5144a`): audit, lint, type-check, tests, build.
 - [x] CI on PR #132: audit, lint, type-check, the tests on Node 22, build. Vercel preview built.
 - [x] The index SQL on a throwaway local Postgres 18 with the same tables and indexes: drops the
       four when the wide indexes exist, keeps `bystander_reports (status_id)` with a NOTICE while
@@ -105,4 +107,14 @@ deprecations that still work (`z.string().email()`, `.superRefine`, `.strict()`)
       password, Add / Edit user, profile setup, off-campus setup, bystander form, ERT report,
       Settings Add / Edit, campus drawer, headcount fields, checklist editor); rename a
       turned-off Settings row, campus and headcount field and check each stays off.
+  - Done (2026-12-01, `npm run dev`): sign-in (email and password steps), forgot password and
+    the bystander form's step 1 show their own messages on an empty submit.
+  - Done, schema level: every form's empty values (and a bad email, short or mismatched
+    password, bad phone, floors not a number) give the same first message per field under
+    zod 4 as under `main`'s zod 3, for all the forms above. A field that is missing altogether
+    reads "Invalid input: expected string, received undefined" instead of "Required", but only
+    a hand-made request to a server action can send that; every form sends `''`.
+  - Not done: the signed-in forms and the "stays off" renames. The development Supabase project
+    that `.env.local` and the preview use no longer exists (its host doesn't resolve), so
+    nothing loads there, and the other project is production.
 - [ ] Apply `DRRM-051-drop-covered-indexes.sql` on staging, then production, after DRRM-048's file.
