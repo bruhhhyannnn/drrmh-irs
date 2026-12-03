@@ -22,7 +22,7 @@ import {
   reportSaveFailure,
   type ReportRefusal,
 } from '@/lib/report-caller';
-import { mergePhotoPaths, newPhotoRoom } from '@/lib/report-photo-edits';
+import { canonicalCasualtyEdits, mergePhotoPaths, newPhotoRoom } from '@/lib/report-photo-edits';
 import {
   removeReportPhotos,
   REPORT_PHOTO_SELECT,
@@ -411,7 +411,8 @@ async function savedReportPhotos(db: Prisma.TransactionClient, id: string) {
 /**
  * Edit report: where, headcount, people, damage and photos in one write, so a failure leaves
  * the report as it was. Headcount and missing persons are replaced; casualties that keep their
- * id are updated in place, new ones added, and only `removed_casualty_ids` are deleted.
+ * id are updated in place, new ones added, and only `removed_casualty_ids` are deleted. An edit
+ * that sends a casualty's id twice, or both keeps and removes it, is refused.
  * Photos: `damage_photo_paths` and each casualty's `photo_paths` say which saved photos stay
  * (unset keeps them all); new ones come in `photos`, named as for `createReport`, and are
  * uploaded first. Photos taken off, and uploads that didn't fit, are deleted once the write has
@@ -438,11 +439,22 @@ export async function saveReportEdits(
   const {
     population_counts,
     report_missing_persons,
-    report_casualties,
-    removed_casualty_ids,
+    report_casualties: sentCasualties,
+    removed_casualty_ids: sentRemovedIds,
     damage_photo_paths: keepDamage,
     ...fields
   } = parsed.data;
+  // Each casualty is written once, under the id spelling its saved photos are found by, so no
+  // write leaves another's photos with nothing pointing at them.
+  const casualtyEdits = canonicalCasualtyEdits(sentCasualties, sentRemovedIds);
+  if (!casualtyEdits) {
+    return {
+      ok: false as const,
+      error: 'This edit lists a casualty more than once. Reload the report and try again.',
+      retry: false,
+    };
+  }
+  const { casualties: report_casualties, removedIds: removed_casualty_ids } = casualtyEdits;
   // The cluster stays on the event's campus and the unit in the cluster (#101).
   const typedUnit = fields.unit_name?.trim();
   const pickedUnit = typedUnit ? null : fields.unit_id || null;
