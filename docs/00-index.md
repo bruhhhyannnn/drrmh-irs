@@ -47,21 +47,22 @@ New decision: copy [[decisions/TEMPLATE]].
 
 ## Plans
 
-Statuses are taken from each plan's frontmatter as of 2026-11-25. Keep this list in step when a status changes.
+Statuses are taken from each plan's frontmatter as of 2026-12-03. Keep this list in step when a status changes.
 
 ### Active
 
-| Plan                                                                                                 | Status      | Branch                                     |
-| ---------------------------------------------------------------------------------------------------- | ----------- | ------------------------------------------ |
-| [[plan/fix/DRRM-051-post-hardening-follow-ups\|DRRM-051 Follow-ups after the security batch]]        | in-review   | `fix/DRRM-051-post-hardening-follow-ups`   |
-| [[plan/feature/DRRM-021-assessment-pre-test-polish\|DRRM-021 Assessment pre-test polish]]            | draft       | `feat/DRRM-021-assessment-pre-test-polish` |
-| [[plan/review/2026-09-08-dev-branch-audit\|Dev branch audit (2026-09-08)]]                           | in-progress | `dev`                                      |
-| [[plan/fix/DRRM-002-emergency-reports-hardening\|DRRM-002 Emergency reports hardening]]              | approved    | `fix/emergency-reports-hardening`          |
-| [[plan/fix/DRRM-003-report-form-atomicity\|DRRM-003 Report form atomicity]]                          | approved    | `fix/report-form-atomicity`                |
-| [[plan/fix/DRRM-004-events-dynamic-clusters\|DRRM-004 Events and dynamic clusters]]                  | approved    | `fix/events-dynamic-clusters`              |
-| [[plan/fix/DRRM-005-settings-hooks-performance\|DRRM-005 Settings, hooks and dashboard performance]] | approved    | `fix/settings-hooks-performance`           |
-| [[plan/fix/DRRM-006-schema-dual-write-sunset\|DRRM-006 Schema normalization and dual-write sunset]]  | approved    | `refactor/schema-dual-write-sunset`        |
-| [[plan/feature/2026-09-09-table-redesign\|Data tables redesign]]                                     | approved    | `feature/table-redesign`                   |
+| Plan                                                                                                                       | Status      | Branch                                             |
+| -------------------------------------------------------------------------------------------------------------------------- | ----------- | -------------------------------------------------- |
+| [[plan/fix/DRRM-052-photo-orphans-and-assessment-replay\|DRRM-052 Orphaned report photos and the assessment replay check]] | in-review   | `fix/DRRM-052-photo-orphans-and-assessment-replay` |
+| [[plan/fix/DRRM-051-post-hardening-follow-ups\|DRRM-051 Follow-ups after the security batch]]                              | in-review   | `fix/DRRM-051-post-hardening-follow-ups`           |
+| [[plan/feature/DRRM-021-assessment-pre-test-polish\|DRRM-021 Assessment pre-test polish]]                                  | draft       | `feat/DRRM-021-assessment-pre-test-polish`         |
+| [[plan/review/2026-09-08-dev-branch-audit\|Dev branch audit (2026-09-08)]]                                                 | in-progress | `dev`                                              |
+| [[plan/fix/DRRM-002-emergency-reports-hardening\|DRRM-002 Emergency reports hardening]]                                    | approved    | `fix/emergency-reports-hardening`                  |
+| [[plan/fix/DRRM-003-report-form-atomicity\|DRRM-003 Report form atomicity]]                                                | approved    | `fix/report-form-atomicity`                        |
+| [[plan/fix/DRRM-004-events-dynamic-clusters\|DRRM-004 Events and dynamic clusters]]                                        | approved    | `fix/events-dynamic-clusters`                      |
+| [[plan/fix/DRRM-005-settings-hooks-performance\|DRRM-005 Settings, hooks and dashboard performance]]                       | approved    | `fix/settings-hooks-performance`                   |
+| [[plan/fix/DRRM-006-schema-dual-write-sunset\|DRRM-006 Schema normalization and dual-write sunset]]                        | approved    | `refactor/schema-dual-write-sunset`                |
+| [[plan/feature/2026-09-09-table-redesign\|Data tables redesign]]                                                           | approved    | `feature/table-redesign`                           |
 
 DRRM-002 to DRRM-006 and the table redesign may be partly or fully done in code. Check before you rely on these statuses.
 

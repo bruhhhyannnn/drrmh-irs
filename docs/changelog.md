@@ -9,6 +9,14 @@ What changed, newest first, grouped by ticket. Built from the git history up to 
 
 **Related:** [[00-index]] · [[conventions]]
 
+## DRRM-052 Orphaned report photos and the assessment replay check: 2026-12-03 (branch `fix/DRRM-052-photo-orphans-and-assessment-replay`)
+
+Plan: [[plan/fix/DRRM-052-photo-orphans-and-assessment-replay]] · [[field-reports]] · [[assessments]] · [[database]] · GitHub #145, #146
+
+- Edit report refuses an edit that names one casualty twice, or both keeps and removes it, before anything is uploaded, and reads casualty ids in lower case. Before, the extra copies' photos were uploaded but saved on no row, so they stayed in Storage for good (#145).
+- An assessment counts as already sent only when the caller's own assessment has that `client_ref`. Before, another member who used the same `client_ref` first made the real one look sent, and the phone deleted it (#146).
+- Needs `prisma/manual/DRRM-052-assessment-client-ref-per-evaluator.sql`: `client_ref` is unique per evaluator instead of across all accounts. Until it runs, a member whose `client_ref` another account already used gets an error (the draft stays on the phone) instead of a save.
+
 ## DRRM-051 Follow-ups after the security batch: 2026-11-25 (branch `fix/DRRM-051-post-hardening-follow-ups`)
 
 Plan: [[plan/fix/DRRM-051-post-hardening-follow-ups]] · [[bystander-reports]] · [[settings-lookups]] · [[database]] · [[conventions]]
