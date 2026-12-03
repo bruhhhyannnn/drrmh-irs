@@ -15,7 +15,7 @@ tags: [plan, fix, security]
 
 - **Status:** `[In Review]`
 - **Related Bugs / Audits:** GitHub #145, #146 (Claude Security review of `main` at `9cd47d9`)
-- **Target Branch / PR:** `fix/DRRM-052-photo-orphans-and-assessment-replay`
+- **Target Branch / PR:** `fix/DRRM-052-photo-orphans-and-assessment-replay` (PR #147)
 - **Author:** DevJom
 
 ---
