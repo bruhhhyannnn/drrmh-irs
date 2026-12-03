@@ -53,6 +53,7 @@ Statuses are taken from each plan's frontmatter as of 2026-11-25. Keep this list
 
 | Plan                                                                                                 | Status      | Branch                                     |
 | ---------------------------------------------------------------------------------------------------- | ----------- | ------------------------------------------ |
+| [[plan/review/2026-12-03-knip-unused-code\|Knip unused code, second pass (2026-12-03)]]              | in-review   | `docs/2026-12-03-knip-unused-code`         |
 | [[plan/fix/DRRM-051-post-hardening-follow-ups\|DRRM-051 Follow-ups after the security batch]]        | in-review   | `fix/DRRM-051-post-hardening-follow-ups`   |
 | [[plan/feature/DRRM-021-assessment-pre-test-polish\|DRRM-021 Assessment pre-test polish]]            | draft       | `feat/DRRM-021-assessment-pre-test-polish` |
 | [[plan/review/2026-09-08-dev-branch-audit\|Dev branch audit (2026-09-08)]]                           | in-progress | `dev`                                      |
