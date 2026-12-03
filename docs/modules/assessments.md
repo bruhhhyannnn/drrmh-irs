@@ -1,7 +1,7 @@
 ---
 type: module
 module: assessments
-updated: 2026-11-23
+updated: 2026-12-03
 verified: true
 paths:
   - src/app/(ert)/assessment
@@ -83,7 +83,7 @@ Read this before touching anything in the MATATAG assessment (DRRM-015). Admin p
 
 ## Data
 
-- `Assessment` (`assessments`): `client_ref` (unique, the draft id on the phone), `template_version_id`, `building_id`, `event_id`, `evaluator_id`, `incident_commander`, `floor_count`, `started_at`, `ended_at`, `needs_follow_up`. Immutable after submit.
+- `Assessment` (`assessments`): `client_ref` (the draft id on the phone, unique per `evaluator_id` since DRRM-052, #146), `template_version_id`, `building_id`, `event_id`, `evaluator_id`, `incident_commander`, `floor_count`, `started_at`, `ended_at`, `needs_follow_up`. Immutable after submit.
 - `AssessmentArea` (`assessment_areas`), `AssessmentAnswerRow` (`assessment_answers`, `answer` yes/no/na or null plus `remarks`), `AssessmentSectionComment` (`assessment_section_comments`), `AssessmentPillarScore` (`assessment_pillar_scores`: `safe_count`, `counted_count`, `na_count`, four rows per assessment).
 - `AssessmentStructuralSummary` (`assessment_structural_summaries`, one row per assessment that has the structural checks: `tool_version`, `lcr_columns` … `lcr_walls`, `gcr`, the three `critical_*` answers, `recommendation`) and `AssessmentStructuralFinding` (`assessment_structural_findings`: `element`, `defect_code`, `answer`, `severity` and `extent` 1–4 when the answer is yes, `remarks`). An assessment from before DRRM-044 has neither.
 - `Building` (`buildings`): `unit_id` (null off campus), `campus_id` (off campus only), `name`, `floor_count`, `is_active`, the location's `region_*`, `province_*`, `city_*` and `barangay_*` codes and names, and the optional `latitude`, `longitude`, `location_name`. `BuildingArea` (`building_areas`) is the current profile used to pre-fill the next assessment.
@@ -98,7 +98,7 @@ Read this before touching anything in the MATATAG assessment (DRRM-015). Admin p
 - `getTemplateVersion(token, versionId)`: any non-draft version by id, for drafts started on an older one. Signed-in callers only.
 - `getAssessmentSetup(token, campusId)`: only for the caller's own campus (empty otherwise). Active clusters with units, active buildings of both categories with profile and last assessed date, and events that are ongoing or completed in the last 30 days.
 - `getLocationTree(token)`: the whole location list, for the phone to keep. null when the caller can't be verified.
-- `createAssessment(token, payload)`: verifies the token with `requireProfile`, then `checkAssessmentCaller` (owner, `canUseAssessment`, has campus). Validates with `assessmentPayloadSchema`, returns the existing id when `client_ref` already landed, refuses draft versions, re-checks with `prepareAssessmentWrite`, resolves or creates the building in the caller's campus (a new off-campus one takes its location from the server's list, by `barangay_code`), then writes the assessment, its rows and pillar scores in one transaction and replaces the building's profile. When the payload has a `structural` part it is re-checked with `prepareStructuralWrite` (refused while checks are missing) and its summary and findings are written in the same transaction.
+- `createAssessment(token, payload)`: verifies the token with `requireProfile`, then `checkAssessmentCaller` (owner, `canUseAssessment`, has campus). Validates with `assessmentPayloadSchema`, returns the existing id when the caller's own `client_ref` already landed (looked up by `evaluator_id` and `client_ref`, so another account's row with the same value is not a replay, DRRM-052), refuses draft versions, re-checks with `prepareAssessmentWrite`, resolves or creates the building in the caller's campus (a new off-campus one takes its location from the server's list, by `barangay_code`), then writes the assessment, its rows and pillar scores in one transaction and replaces the building's profile. When the payload has a `structural` part it is re-checked with `prepareStructuralWrite` (refused while checks are missing) and its summary and findings are written in the same transaction.
 - `getMyAssessments(token)`: the caller's last 50, newest first.
 - `getMyAssessment(token, id)`: one of the caller's own, via `loadAssessmentRecord`.
 
@@ -114,7 +114,7 @@ Read this before touching anything in the MATATAG assessment (DRRM-015). Admin p
 - Access is decided only by `canUseAssessment()` (today: user type "ERT Member"). The `/home` card, the top-bar switch, `useErtAccess({ requireAssessment: true })` and `checkAssessmentCaller` all call it.
 - Never trust a client user id. The evaluator is the verified token's profile; the payload's `evaluator_id` must match it.
 - Expected failures return `{ ok: false, error, retry }`. `retry: true` (signed out, another account on a shared phone) keeps a queued entry pending; any other refusal marks it `failed`.
-- `client_ref` dedupes replays. A unique violation on insert is treated as already saved.
+- `client_ref` dedupes replays, per evaluator: the unique key is `(evaluator_id, client_ref)` (`prisma/manual/DRRM-052-assessment-client-ref-per-evaluator.sql`). A unique violation on insert is treated as already saved only when the caller's own row with that `client_ref` is found. Until the DRRM-052 SQL runs, the old key on `client_ref` alone is still there, so a draft whose `client_ref` another account already used is refused (it stays on the phone) instead of saved.
 - Answers that stop applying after a floor or area change stay in the draft ("set aside"); only `toPayload` drops them.
 - The submit times out after 20 s and goes to the queue. A refused queued entry can be retried (`retryQueuedAssessment`) or reopened as a draft (`draftFromPayload`, same `client_ref`).
 - New buildings match an existing one by unit, or by campus and barangay off campus, and case-insensitive name (`uq_buildings_unit_name`, `uq_buildings_campus_barangay_name`, `matchBuildingByName`).
