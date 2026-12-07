@@ -583,10 +583,12 @@ model BuildingArea {
 }
 
 /// One building assessed with one template version. Immutable after submit. client_ref is the
-/// draft's id on the phone, so an offline replay that already landed isn't inserted twice.
+/// draft's id on the phone, so an offline replay that already landed isn't inserted twice. It is
+/// unique per evaluator (prisma/manual/DRRM-052-assessment-client-ref-per-evaluator.sql), so
+/// another account sending the same value can't take it first.
 model Assessment {
   id                  String                     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  client_ref          String                     @unique @db.Uuid
+  client_ref          String                     @db.Uuid
   template_version_id String                     @db.Uuid
   building_id         String                     @db.Uuid
   event_id            String?                    @db.Uuid
@@ -608,6 +610,7 @@ model Assessment {
   structural_summary  AssessmentStructuralSummary?
   structural_findings AssessmentStructuralFinding[]
 
+  @@unique([evaluator_id, client_ref], map: "uq_assessments_evaluator_client_ref")
   @@index([building_id, ended_at(sort: Desc)], map: "idx_assessments_building_ended")
   @@index([ended_at(sort: Desc)], map: "idx_assessments_ended")
   @@index([evaluator_id, ended_at(sort: Desc)], map: "idx_assessments_evaluator")
