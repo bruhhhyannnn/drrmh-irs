@@ -34,3 +34,22 @@ export function mergePhotoPaths(
   const final = new Set(paths);
   return { paths, removed: [...existing, ...uploaded].filter((path) => !final.has(path)) };
 }
+
+/**
+ * An edit's casualties and removed casualty ids, each id lower-cased: Postgres matches a uuid
+ * whatever its case, so a casualty's saved photos are looked up under the id its write matches.
+ * Null when one casualty is sent twice, or is both kept and removed: its row would be written
+ * (or deleted) more than once, and the photos one write keeps or adds would be left in Storage
+ * with nothing pointing at them.
+ */
+export function canonicalCasualtyEdits<C extends { id?: string }>(
+  casualties: C[],
+  removedIds: string[]
+): { casualties: C[]; removedIds: string[] } | null {
+  const sent = casualties.map((c): C => (c.id ? { ...c, id: c.id.toLowerCase() } : c));
+  const removed = removedIds.map((id) => id.toLowerCase());
+  const keptIds = sent.flatMap((c) => (c.id ? [c.id] : []));
+  const kept = new Set(keptIds);
+  if (kept.size < keptIds.length || removed.some((id) => kept.has(id))) return null;
+  return { casualties: sent, removedIds: removed };
+}

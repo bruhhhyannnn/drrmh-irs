@@ -158,9 +158,11 @@ export async function getLocationTree(token: string | null): Promise<PsgcTree | 
 
 const fail = (error: string): CreateAssessmentResult => ({ ok: false, error, retry: false });
 
-async function findByClientRef(clientRef: string) {
+/** The caller's own assessment from this draft, if it already landed. client_ref is the phone's
+ * id for a draft, unique per evaluator: another account's row with the same value is not a replay. */
+async function findByClientRef(evaluatorId: string, clientRef: string) {
   const found = await prisma.assessment.findUnique({
-    where: { client_ref: clientRef },
+    where: { evaluator_id_client_ref: { evaluator_id: evaluatorId, client_ref: clientRef } },
     select: { id: true },
   });
   return found?.id ?? null;
@@ -286,7 +288,7 @@ export async function createAssessment(
   const data = parsed.data;
 
   try {
-    const already = await findByClientRef(data.client_ref);
+    const already = await findByClientRef(profile.id, data.client_ref);
     if (already) return { ok: true, id: already };
 
     const version = await loadVersion({ id: data.template_version_id });
@@ -441,7 +443,7 @@ export async function createAssessment(
   } catch (err) {
     // A replay of the same draft that landed in between: it's already saved.
     if (isUniqueViolation(err)) {
-      const existing = await findByClientRef(data.client_ref);
+      const existing = await findByClientRef(profile.id, data.client_ref);
       if (existing) return { ok: true, id: existing };
     }
     if (isMissingTable(err)) {

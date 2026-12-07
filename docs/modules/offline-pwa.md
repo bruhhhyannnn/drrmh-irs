@@ -1,7 +1,7 @@
 ---
 type: module
 module: offline-pwa
-updated: 2026-11-20
+updated: 2026-12-03
 verified: true
 paths:
   - src/lib/offline-queue.ts
@@ -74,7 +74,7 @@ IndexedDB stores (`STORES` in `offline-queue.ts`):
 
 A queued entry is `QueuedEntry<TPayload>`: `id`, `createdAt`, `payload`, optional `attachments`, optional `summary` (`title`, `subtitle` for "waiting to send" lists), `status` (`pending` | `failed`), `errorMessage`.
 
-`Assessment.client_ref` is unique in the schema, so a replayed assessment that already landed is not inserted twice. A queued field report carries its own `id` (made with `newUuid` before the first online try), which `createReport` uses as the report id, so a replay of a report that already landed is a no-op. Entries queued before that have no `id` and get a server-made one.
+`Assessment.client_ref` is unique per evaluator (`@@unique([evaluator_id, client_ref])`, DRRM-052), so a replayed assessment that already landed is not inserted twice, and `createAssessment` answers a replay only with the caller's own row: another account that used the same `client_ref` first can't make the draft look saved (#146). A queued field report carries its own `id` (made with `newUuid` before the first online try), which `createReport` uses as the report id, so a replay of a report that already landed is a no-op. Entries queued before that have no `id` and get a server-made one.
 
 ## Server actions
 

@@ -1016,7 +1016,7 @@ erDiagram
 
   assessments {
     uuid id PK
-    uuid client_ref UK
+    uuid client_ref "unique per evaluator_id"
     uuid template_version_id FK
     uuid building_id FK
     uuid event_id FK
