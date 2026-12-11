@@ -28,8 +28,9 @@ jobs:
 
       # --- 2. SECURITY ---
       - name: Dependency Security Scan
-        # DEV NOTE: Ignoring critical vulnerabilities due to Prisma/Supabase version requirements
-        run: npm audit --audit-level=critical
+        # Fails on high or critical. Moderate and low are tolerated
+        # (e.g. glob via next-pwa has no fix available yet).
+        run: npm audit --audit-level=high
 
       # --- 3. STATIC ANALYSIS ---
       - name: Lint
