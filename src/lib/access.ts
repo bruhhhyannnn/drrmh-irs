@@ -55,7 +55,13 @@ export function signInDestination(userTypeName?: string | null, from?: string | 
     return home;
   }
   if (url.origin !== APP_ORIGIN || /^\/signin(?:\/|$)/.test(url.pathname)) return home;
-  return `${url.pathname}${url.search}${url.hash}`;
+  // Dot segments can leave a pathname of `//evil.example` (`/.//evil.example`,
+  // `/a/..//evil.example`, `/%2e//evil.example`), which the browser reads as another
+  // site (#133). Refuse it, and check the string actually returned stays on this origin.
+  if (url.pathname.startsWith('//')) return home;
+  const destination = `${url.pathname}${url.search}${url.hash}`;
+  if (new URL(destination, APP_ORIGIN).origin !== APP_ORIGIN) return home;
+  return destination;
 }
 
 type GuardInput = {

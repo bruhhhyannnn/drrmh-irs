@@ -72,6 +72,20 @@ test('a tab, newline or carriage return in ?from= cannot reach another site (#11
   assert.equal(signInDestination('Super Admin', '/\t/evil.example/login'), '/dashboard');
 });
 
+test('dot segments in ?from= cannot produce a //host path (#133)', () => {
+  for (const from of [
+    '/.//evil.example/session-expired',
+    '/a/..//evil.example',
+    '/%2e//evil.example',
+    '/%2E//evil.example',
+    '/././/evil.example',
+  ]) {
+    assert.equal(signInDestination('Super Admin', from), '/dashboard', from);
+  }
+  // A normal path that only contains dot segments still resolves inside the app.
+  assert.equal(signInDestination('Administrator', '/events/./details?id=1'), '/events/details?id=1');
+});
+
 test('an in-app ?from= keeps its query and hash', () => {
   assert.equal(
     signInDestination('Administrator', '/events/details?id=abc&tab=2#reports'),
